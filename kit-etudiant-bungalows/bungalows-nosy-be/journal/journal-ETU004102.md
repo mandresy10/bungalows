@@ -20,10 +20,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12h45 | 1 | Validation de la date (R1) | 23de39a | refus: La date d&#039;arrivée est invalide. ou La date de départ est invalide. ou L'arrivée ne peut pas être dans le passé. ou Le départ doit être strictement après l'arrivée. | |
 | 2 | 18/12 13h11 | 1 | Validation de la capacité (R3) | 634d3cd | refus: Capacité dépassée : 3 places nécessaires pour 2. | |
-| 3 | 18/12 14h00 | 1 | Validation du séjour (R4) | 987f65e | refus: Un séjour dure 30 nuits au plus (35 demandées). ou Il faut au moins un adulte. | |
-| 4 | | | | | | |
-| 5 | | | | | | |
-| 6 | | | | | | |
+| 3 | 18/12 13h30 | 1 | Validation du séjour (R4) | 987f65e | refus: Un séjour dure 30 nuits au plus (35 demandées). ou Il faut au moins un adulte. | |
+| 4 | 18/12 13h49 | 2 | mise en place des Saisons (R5) | a549eda | 2027-04-30 => 100, 2027-05-01 => 120, 2027-07-14 => 120,2027-07-15 => 150,2027-09-15 => 150,2027-09-16 => 120,2027-11-30 => 120,2027-12-01 => 100,2027-12-14 => 100,2027-12-15 => 150,2028-01-05 => 150,2028-01-06 => 100 | |
+| 5 | 18/12 14h47 | 2 | c8c0a19 | Tarification Week-end  (R6) | jonathan@jonathan-Lecoo-N156C:~/Bureau/web_avance_mr_rojo/bungalows/kit-etudiant-bungalows/bungalows-nosy-be$ php -r 'require "vendor/autoload.php"; $d = Bungalows\Model\Tarif::detail(180000, "2027-02-04", "2027-02-07"); echo Bungalows\Model\Tarif::sousTotal($d), "\n";' 2>/dev/null -->612000 | |
+| 6 | 18/12 15h00 | 2 | c8133ca | Séjour minimal (R7) | 24 → 27 déc 2027	Séjour minimal : 5 nuits (3 demandées) | |
 | 7 | | | | | | |
 
 ## Relectures croisées
@@ -32,7 +32,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | bc0036d | ca condition dans Disponibilite est bonne  | |
 | 2 | | | |
 | 3 | | | |
 
@@ -40,6 +40,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | c82b55e |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
