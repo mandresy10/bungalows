@@ -4,9 +4,11 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Model\Disponibilite;
 use Bungalows\Dates;
+use Bungalows\Model\Disponibilite;
 use Bungalows\Model\Saison;
+use Bungalows\Model\Tarif;
+use Bungalows\Model\Tarification;
 use Bungalows\Model\ValidationDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -49,11 +51,14 @@ Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function () {
     $saisie = demande();
     $aujourdhui = jourDuFormulaire();
+    $db = Base::ouvrir();
 
     $erreurs = ValidationDemande::verifierDates($saisie['arrivee'], $saisie['depart'], $aujourdhui);
 
     $datesValides = ValidationDemande::dateValide($saisie['arrivee'])
         && ValidationDemande::dateValide($saisie['depart']);
+
+    $bungalow = null;
 
     if ($datesValides) {
         $erreurs = array_merge($erreurs, ValidationDemande::verifierSejour(
@@ -62,8 +67,7 @@ Flight::route('POST /devis', function () {
             $saisie['adultes']
         ));
 
-        $db = Base::ouvrir();
-        $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+        $requete = $db->prepare('SELECT id, nom, capacite, prix_base FROM bungalow WHERE id = ?');
         $requete->execute([$saisie['id_bungalow']]);
         $bungalow = $requete->fetch();
 
@@ -85,19 +89,64 @@ Flight::route('POST /devis', function () {
         }
     }
 
-        // R7 : contrôlé seulement si la demande est valide
     if (!$erreurs) {
         $minimum = Saison::sejourMinimal($saisie['arrivee'], $saisie['depart']);
-        $nuits = count(Dates::nuits($saisie['arrivee'], $saisie['depart']));
+        $nuitsListe = Dates::nuits($saisie['arrivee'], $saisie['depart']);
+        $nuits = count($nuitsListe);
         if ($nuits < $minimum) {
             $erreurs[] = "Séjour minimal : $minimum nuits sur cette période ($nuits demandées).";
         }
     }
 
+    $lignes = [];
+    $detail = [];
+
+    if (!$erreurs && $bungalow !== null) {
+        $nuitsListe = Dates::nuits($saisie['arrivee'], $saisie['depart']);
+        $nbNuits = count($nuitsListe);
+        $contientHauteSaison = false;
+        foreach ($nuitsListe as $nuit) {
+            if (Saison::estHaute($nuit)) {
+                $contientHauteSaison = true;
+                break;
+            }
+        }
+
+        $detail = Tarif::detail((int) $bungalow['prix_base'], $saisie['arrivee'], $saisie['depart']);
+        $sousTotal = Tarif::sousTotal($detail);
+
+        $tarification = new Tarification($db);
+        $devis = $tarification->calculerDevis(
+            $sousTotal,
+            $nbNuits,
+            $saisie['adultes'],
+            $saisie['email'],
+            $aujourdhui,
+            $saisie['arrivee'],
+            $contientHauteSaison
+        );
+
+        $lignes = [
+            ['Bungalow', (string) $bungalow['nom']],
+            ['Nuits', (string) $nbNuits],
+            ['Sous-total', number_format($devis['sous_total'], 0, ',', ' ') . ' Ar'],
+            ['Remise (' . $devis['remise_type'] . ' ' . $devis['remise_pct'] . '%)', '-' . number_format($devis['remise'], 0, ',', ' ') . ' Ar'],
+            ['Net hébergement', number_format($devis['net'], 0, ',', ' ') . ' Ar'],
+            ['Taxe de séjour', number_format($devis['taxe'], 0, ',', ' ') . ' Ar'],
+            ['Total estimé', number_format($devis['total'], 0, ',', ' ') . ' Ar'],
+            ['Acompte demandé', number_format($devis['acompte'], 0, ',', ' ') . ' Ar'],
+        ];
+    }
+
     page([
         'saisie' => $saisie,
-        'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => !$erreurs],
-        'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Demande acceptable.'],
+        'resultat' => [
+            'erreurs' => $erreurs,
+            'lignes' => $lignes,
+            'detail' => $detail,
+            'reservable' => !$erreurs,
+        ],
+        'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Devis calculé.'],
     ]);
 });
 
