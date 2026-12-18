@@ -103,6 +103,35 @@ Flight::route('POST /devis', function () {
     ]);
 });
 
+Flight::route('POST /prochaine-arrivee', function () {
+    $d = Flight::request()->data;
+    $idBungalow = (int) $d->id_bungalow;
+    $nuits = (int) $d->nuits;
+    $debut = (string) $d->debut;
+    $db = Base::ouvrir();
+
+    if ($nuits < 1 || $nuits > 365) {
+        page(['message' => ['type' => 'erreur', 'texte' => 'Le nombre de nuits doit être compris entre 1 et 365.']]);
+        return;
+    }
+    if (!ValidationDemande::dateValide($debut)) {
+        page(['message' => ['type' => 'erreur', 'texte' => 'La date de début est invalide.']]);
+        return;
+    }
+    $disponibilite = new Disponibilite($db);
+    if (!$disponibilite->bungalowExiste($idBungalow)) {
+        page(['message' => ['type' => 'erreur', 'texte' => "Ce bungalow n'existe pas."]]);
+        return;
+    }
+
+    page(['recherche' => [
+        'id_bungalow' => $idBungalow,
+        'nuits' => $nuits,
+        'debut' => $debut,
+        'arrivee' => $disponibilite->prochaineArriveeLibre($idBungalow, $debut, $nuits),
+    ]]);
+});
+
 Flight::route('POST /annuler/@id', function ($id) {
     $sortie = Annulation::annuler(
         new ReservationDepot(Base::ouvrir()),

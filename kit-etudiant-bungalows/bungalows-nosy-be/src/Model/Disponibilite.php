@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Bungalows\Model;
 
+use Bungalows\Dates;
 use PDO;
 
 final class Disponibilite
@@ -50,5 +51,23 @@ final class Disponibilite
         $stmt->execute([':id' => $idBungalow]);
 
         return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function prochaineArriveeLibre(int $idBungalow, string $debut, int $nuits): ?string
+    {
+        $date = Dates::lire($debut);
+        if ($date === null || $nuits < 1) {
+            return null;
+        }
+
+        $limite = $date->modify('+1 year')->format('Y-m-d');
+        for ($arrivee = $debut; $arrivee < $limite; $arrivee = Dates::ajouter($arrivee, 1)) {
+            $depart = Dates::ajouter($arrivee, $nuits);
+            if ($this->estDisponible($idBungalow, $arrivee, $depart)) {
+                return $arrivee;
+            }
+        }
+
+        return null;
     }
 }
