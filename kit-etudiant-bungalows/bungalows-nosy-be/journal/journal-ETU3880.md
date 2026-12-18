@@ -12,6 +12,8 @@
 | 1 | 18/12 12h44 | 1 | Controle de disponibilite (R2) | `bc0036d` | 7 essais R2 (Ylang/Vanille/fermetures) : OK | Branche `devB`, push upstream a lancer |
 | 2 | 18/12 14h24 | 2 | Calcul remises, taxe et acompte (R8-R12) | `88d553b` | Exemples C, D, E, G : OK | En attente du prix par nuit de Personne A pour POST /devis |
 | 3 | 18/12 16h03 | 3 | Ajout du calcul de penalite d'annulation | `d47ae8b` | Penalites Rakoto : 0 %, 30 %, 70 % ; haute saison : 0 %, 70 %, 70 %, 100 % | Arrondis entiers verifies : remboursements et restes dus conformes aux jeux d’essai |
+| 4 | 18/12 17h10 | 3 | Centralisation des contrôles R1–R4, R7 et du devis | `983fffb` | Date invalide, départ égal, capacité, séjour minimal et devis A : OK | Logique réutilisable pour la réservation |
+| 5 | 18/12 16h30 | 3 | Ajout de la route protégée `/reserver` | `37b82a4` | Première réservation acceptée ; seconde réservation identique refusée | Transaction `BEGIN IMMEDIATE`, COMMIT ou ROLLBACK validés par les tests HTTP |
 
 ## Relectures croisées
 

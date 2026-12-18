@@ -20,6 +20,7 @@ L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans c
 | 3 | 15h56 | Gemini | Correction d'un  bug dans la fonction `calculerAcompte()` | Gardee | Correction dans `src/Model/Tarification.php` | verification reussie | `c5bf915` |
 | 4 | 16h11 | Gemini | Creation de la fonction `PourcentagePenalite()` | Gardee | integration dans `src/Model/Annulation.php` | execution `php -r` sans erreur | `d47ae8b` |
 | 5 | 18/12 16h45 | Gemini | Centraliser les contrôles R1–R4, R7 et le calcul du devis avant réservation | Gardée avec modification | Creation de `src/Model/DemandeSejour.php` et simplification de `/devis` | Date invalide, départ égal, capacité et séjour minimal testés ; devis A conforme | `983fffb` |
+| 6 | 18/12 17h25 | Gemini | Ajouter la route protégée `/reserver` | Gardée | Ajout de `BEGIN IMMEDIATE`, vérification complète, insertion et fermeture des transactions | Première réservation acceptée ; seconde réservation identique refusée | `37b82a4` |
 
 ## Bilan personnel (trois à cinq lignes)
 
