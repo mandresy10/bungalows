@@ -33,7 +33,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | bc0036d | ca condition dans Disponibilite est bonne  | |
-| 2 | | | |
+| 2 | 88d553b | Dans calculerAcompte(), la ligne intdiv($net * 30 + 999, 1000) * 1000 calcule en réalité 3 % du net et non 30 %. Pour 30 % arrondi au millier supérieur, il faut écrire intdiv($net * 30 + 99999, 100000) * 1000. Avec le net de l'exemple A (612 000 Ar), la version actuelle donne le net entier à cause du min(), alors que le résultat attendu est 184 000 Ar. |  |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
