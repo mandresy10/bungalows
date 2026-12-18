@@ -20,7 +20,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 | 13h45 | claude | outil php pour faire la somme d'une tableau | gardée | | | c8c0a19 |
-| 2 | | | | | | | |
+| 2 | 15h03 | gemini | comment extraire la partie MM-DD de la chaîne YYYY-MM-DD (à partir de l'index 5) pour comparer indépendamment de l'année. | gardée | | | c8133ca |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
