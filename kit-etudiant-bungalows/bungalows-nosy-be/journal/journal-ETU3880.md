@@ -19,8 +19,8 @@
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | 23de39a | verifierSejour() peut réutiliser Dates plutôt que new \DateTime, et POST /devis doit appeler Disponibilite::estDisponible() uniquement quand $erreurs === []| 4d85ca4 |
-| 2 | | | |
+| 1 | 23de39a | POST /devis doit appeler Disponibilite::estDisponible() uniquement quand $erreurs === []| 4d85ca4 |
+| 2 | c8133ca | `Saison` et `Tarif` couvrent bien R5–R7 ; verifier `prix_base` et le formatage des lignes dans `accueil.php` | Branche dans `POST /devis` apres `88d553b` |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
