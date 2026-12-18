@@ -103,7 +103,9 @@ public function calculerAcompte(int $net, string $jour, string $arrivee): int
     if (Dates::ecartJours($jour, $arrivee) < 7) {
         return $net;
     }
-    $arrondiMillier = intdiv($net * 30 + 999, 1000) * 1000;
+
+    // 30 % du net, puis arrondi au millier supérieur.
+    $arrondiMillier = intdiv($net * 30 + 99999, 100000) * 1000;
     return min($net, $arrondiMillier);
 }
 
