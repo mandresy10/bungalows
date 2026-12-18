@@ -95,17 +95,19 @@ final class Tarification
         return max(0, $adultes) * 2000 * $nuitsTaxables;
     }
 
-    public function calculerAcompte(int $net, string $jour, string $arrivee): int
-    {
-        if ($net <= 0) {
-            return 0;
-        }
-        if (Dates::ecartJours($jour, $arrivee) < 7) {
-            return $net;
-        }
-        $arrondiMillier = intdiv($net * 30 + 999, 1000) * 1000;
-        return min($net, $arrondiMillier);
+public function calculerAcompte(int $net, string $jour, string $arrivee): int
+{
+    if ($net <= 0) {
+        return 0;
     }
+    if (Dates::ecartJours($jour, $arrivee) < 7) {
+        return $net;
+    }
+
+    // 30 % du net, puis arrondi au millier supérieur.
+    $arrondiMillier = intdiv($net * 30 + 99999, 100000) * 1000;
+    return min($net, $arrondiMillier);
+}
 
     /** @return array{sous_total: int, remise_type: string, remise_pct: int, remise: int, net: int, taxe: int, total: int, acompte: int} */
     public function calculerDevis(

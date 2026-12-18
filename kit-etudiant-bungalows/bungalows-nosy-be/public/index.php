@@ -4,12 +4,16 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Model\Disponibilite;
 use Bungalows\Dates;
+use Bungalows\Model\DemandeSejour;
+use Bungalows\Model\Disponibilite;
 use Bungalows\Model\Annulation;
 use Bungalows\Model\ReservationDepot;
 use Bungalows\Model\Saison;
+use Bungalows\Model\Tarif;
+use Bungalows\Model\Tarification;
 use Bungalows\Model\ValidationDemande;
+use Bungalows\Model\ReservationSure;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -51,42 +55,54 @@ Flight::route('GET /', fn () => page());
 Flight::route('POST /devis', function () {
     $saisie = demande();
     $aujourdhui = jourDuFormulaire();
+    $verification = (new DemandeSejour(Base::ouvrir()))->verifier($saisie, $aujourdhui);
 
-    $erreurs = ValidationDemande::verifierDates($saisie['arrivee'], $saisie['depart'], $aujourdhui);
+    $erreurs = $verification['erreurs'];
+    $detail = $verification['detail'];
+    $lignes = [];
 
-    $datesValides = ValidationDemande::dateValide($saisie['arrivee'])
-        && ValidationDemande::dateValide($saisie['depart']);
+    if ($erreurs === [] && $verification['bungalow'] !== null && $verification['devis'] !== null) {
+        $bungalow = $verification['bungalow'];
+        $devis = $verification['devis'];
 
-    if ($datesValides) {
-        $erreurs = array_merge($erreurs, ValidationDemande::verifierSejour(
-            $saisie['arrivee'],
-            $saisie['depart'],
-            $saisie['adultes']
-        ));
-
-        $db = Base::ouvrir();
-        $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
-        $requete->execute([$saisie['id_bungalow']]);
-        $bungalow = $requete->fetch();
-
-        if (!$bungalow) {
-            $erreurs[] = "Ce bungalow n'existe pas.";
-        } else {
-            $erreurs = array_merge($erreurs, ValidationDemande::verifierCapacite(
-                $saisie['adultes'],
-                $saisie['enfants'],
-                (int) $bungalow['capacite']
-            ));
-        }
-
-        if ($erreurs === []) {
-            $dispo = new Disponibilite($db);
-            if (!$dispo->estDisponible($saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
-                $erreurs[] = "Le bungalow n'est pas disponible sur cette période.";
-            }
-        }
+        $lignes = [
+            ['Bungalow', (string) $bungalow['nom']],
+            ['Nuits', (string) $verification['nuits']],
+            ['Sous-total', number_format($devis['sous_total'], 0, ',', ' ') . ' Ar'],
+            ['Remise (' . $devis['remise_type'] . ' ' . $devis['remise_pct'] . '%)', '-' . number_format($devis['remise'], 0, ',', ' ') . ' Ar'],
+            ['Net hébergement', number_format($devis['net'], 0, ',', ' ') . ' Ar'],
+            ['Taxe de séjour', number_format($devis['taxe'], 0, ',', ' ') . ' Ar'],
+            ['Total estimé', number_format($devis['total'], 0, ',', ' ') . ' Ar'],
+            ['Acompte demandé', number_format($devis['acompte'], 0, ',', ' ') . ' Ar'],
+        ];
     }
 
+    page([
+        'saisie' => $saisie,
+        'resultat' => [
+            'erreurs' => $erreurs,
+            'lignes' => $lignes,
+            'detail' => $detail,
+            'reservable' => $erreurs === [],
+        ],
+        'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Devis calculé.'],
+    ]);
+});
+
+Flight::route('POST /reserver', function () {
+    $saisie = demande();
+    $aujourdhui = jourDuFormulaire();
+    $resultat = (new ReservationSure(Base::ouvrir()))->reserver($saisie, $aujourdhui);
+
+    if ($resultat['ok']) {
+        page([
+            'saisie' => $saisie,
+            'message' => [
+                'type' => 'ok',
+                'texte' => $resultat['message'] . ' Numéro ' . $resultat['id'] . '.',
+            ],
+        ]);
+        return;
     // R7 : contrôlé seulement si la demande est valide
     if (!$erreurs) {
         $minimum = Saison::sejourMinimal($saisie['arrivee'], $saisie['depart']);
@@ -98,8 +114,13 @@ Flight::route('POST /devis', function () {
 
     page([
         'saisie' => $saisie,
-        'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => !$erreurs],
-        'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Demande acceptable.'],
+        'resultat' => [
+            'erreurs' => $resultat['erreurs'],
+            'lignes' => [],
+            'detail' => [],
+            'reservable' => false,
+        ],
+        'message' => null,
     ]);
 });
 
