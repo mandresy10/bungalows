@@ -25,7 +25,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12 14h47 | 2 | c8c0a19 | Tarification Week-end  (R6) | jonathan@jonathan-Lecoo-N156C:~/Bureau/web_avance_mr_rojo/bungalows/kit-etudiant-bungalows/bungalows-nosy-be$ php -r 'require "vendor/autoload.php"; $d = Bungalows\Model\Tarif::detail(180000, "2027-02-04", "2027-02-07"); echo Bungalows\Model\Tarif::sousTotal($d), "\n";' 2>/dev/null -->612000 | |
 | 6 | 18/12 15h00 | 2 | c8133ca | Séjour minimal (R7) | 24 → 27 déc 2027	Séjour minimal : 5 nuits (3 demandées) | |
 | 7 | 18/12 15h30 | 3 | e01bb26 | pénalité d'annulation (R13) | 2026-12-27 => {"jours_avant":14,"pourcentage":0,"penalite":0,"remboursement":137000,"reste_du":0} | |
-| 8 | | | | | | |
+| 8 | 18/12 16h00 | 3 | d1e75fd | seuils doublés (R14) | 2027-07-28 => {"jours_avant":13,"pourcentage":70,"penalite":1020600,"remboursement":0,"reste_du":582600} | |
 | 9 | | | | | | |
 | 10 | | | | | | |
 | 11 | | | | | | |
