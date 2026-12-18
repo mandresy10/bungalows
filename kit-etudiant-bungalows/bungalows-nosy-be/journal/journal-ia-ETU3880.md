@@ -18,6 +18,7 @@ L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans c
 | 1 | 12h44 | Gemini | Verification et correction de la requete, creation de la fonction | Gardee | Integration dans `src/Model/Disponibilite.php` | 7 essais CLI R2 : OK | `bc0036d` |
 | 2 | 14h40 | Gemini | Creation des fonctions `compterSejoursTermines()`, `calculerAcompte()`, `calculerRemise()`; et correction de la fonction `calculerTaxe()` | Gardee | Integration dans `src/Model/Tarification.php` | Coherence R8-R12 et arrondis entiers verifiee | `88d553b` |
 | 3 | 15h56 | Gemini | Correction d'un  bug dans la fonction `calculerAcompte()` | Gardee | Correction dans `src/Model/Tarification.php` | verification reussie | `c5bf915` |
+| 4 | 16h11 | Gemini | Creation de la fonction `PourcentagePenalite()` | Gardee | integration dans `app/Model/Annulation.php` | execution `php -r` sans erreur | `d47ae8b` |
 
 ## Bilan personnel (trois à cinq lignes)
 
