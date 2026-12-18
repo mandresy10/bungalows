@@ -7,6 +7,8 @@ use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Model\DemandeSejour;
 use Bungalows\Model\Disponibilite;
+use Bungalows\Model\Annulation;
+use Bungalows\Model\ReservationDepot;
 use Bungalows\Model\Saison;
 use Bungalows\Model\Tarif;
 use Bungalows\Model\Tarification;
@@ -101,6 +103,13 @@ Flight::route('POST /reserver', function () {
             ],
         ]);
         return;
+    // R7 : contrôlé seulement si la demande est valide
+    if (!$erreurs) {
+        $minimum = Saison::sejourMinimal($saisie['arrivee'], $saisie['depart']);
+        $nuits = count(Dates::nuits($saisie['arrivee'], $saisie['depart']));
+        if ($nuits < $minimum) {
+            $erreurs[] = "Séjour minimal : $minimum nuits sur cette période ($nuits demandées).";
+        }
     }
 
     page([
@@ -113,6 +122,53 @@ Flight::route('POST /reserver', function () {
         ],
         'message' => null,
     ]);
+});
+
+Flight::route('POST /prochaine-arrivee', function () {
+    $d = Flight::request()->data;
+    $idBungalow = (int) $d->id_bungalow;
+    $nuits = (int) $d->nuits;
+    $debut = (string) $d->debut;
+    $db = Base::ouvrir();
+
+    if ($nuits < 1 || $nuits > 365) {
+        page(['message' => ['type' => 'erreur', 'texte' => 'Le nombre de nuits doit être compris entre 1 et 365.']]);
+        return;
+    }
+    if (!ValidationDemande::dateValide($debut)) {
+        page(['message' => ['type' => 'erreur', 'texte' => 'La date de début est invalide.']]);
+        return;
+    }
+    $disponibilite = new Disponibilite($db);
+    if (!$disponibilite->bungalowExiste($idBungalow)) {
+        page(['message' => ['type' => 'erreur', 'texte' => "Ce bungalow n'existe pas."]]);
+        return;
+    }
+
+    page(['recherche' => [
+        'id_bungalow' => $idBungalow,
+        'nuits' => $nuits,
+        'debut' => $debut,
+        'arrivee' => $disponibilite->prochaineArriveeLibre($idBungalow, $debut, $nuits),
+    ]]);
+});
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $sortie = Annulation::annuler(
+        new ReservationDepot(Base::ouvrir()),
+        (int) $id,
+        jourDuFormulaire()
+    );
+
+    if (isset($sortie['refus'])) {
+        page(['message' => ['type' => 'erreur', 'texte' => $sortie['refus']]]);
+        return;
+    }
+
+    $r = $sortie['resultat'];
+    page(['message' => ['type' => 'ok', 'texte' =>
+        "Réservation annulée. Pénalité : {$r['penalite']} Ar, "
+        . "remboursement : {$r['remboursement']} Ar, reste dû : {$r['reste_du']} Ar."]]);
 });
 
 Flight::start();

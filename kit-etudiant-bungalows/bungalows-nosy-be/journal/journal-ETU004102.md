@@ -18,13 +18,15 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 12h45 | 1 | Validation de la date (R1) | 23de39a | refus: La date d&#039;arrivée est invalide. ou La date de départ est invalide. ou L'arrivée ne peut pas être dans le passé. ou Le départ doit être strictement après l'arrivée. | |
-| 2 | 18/12 13h11 | 1 | Validation de la capacité (R3) | 634d3cd | refus: Capacité dépassée : 3 places nécessaires pour 2. | |
-| 3 | 18/12 13h30 | 1 | Validation du séjour (R4) | 987f65e | refus: Un séjour dure 30 nuits au plus (35 demandées). ou Il faut au moins un adulte. | |
-| 4 | 18/12 13h49 | 2 | mise en place des Saisons (R5) | a549eda | 2027-04-30 => 100, 2027-05-01 => 120, 2027-07-14 => 120,2027-07-15 => 150,2027-09-15 => 150,2027-09-16 => 120,2027-11-30 => 120,2027-12-01 => 100,2027-12-14 => 100,2027-12-15 => 150,2028-01-05 => 150,2028-01-06 => 100 | |
-| 5 | 18/12 14h47 | 2 | c8c0a19 | Tarification Week-end  (R6) | jonathan@jonathan-Lecoo-N156C:~/Bureau/web_avance_mr_rojo/bungalows/kit-etudiant-bungalows/bungalows-nosy-be$ php -r 'require "vendor/autoload.php"; $d = Bungalows\Model\Tarif::detail(180000, "2027-02-04", "2027-02-07"); echo Bungalows\Model\Tarif::sousTotal($d), "\n";' 2>/dev/null -->612000 | |
-| 6 | 18/12 15h00 | 2 | c8133ca | Séjour minimal (R7) | 24 → 27 déc 2027	Séjour minimal : 5 nuits (3 demandées) | |
-| 7 | | | | | | |
+| 1 | 18/12 12h45 | 1 | Validation des dates (R1) | `23de39a` | Date invalide : refus seul ; départ avant ou égal à l'arrivée : refus ; arrivée dans le passé : refus | Bogue : `date('YYYY-MM-JJ')` n'est pas un format PHP valide, corrigé en `date('Y-m-d')` |
+| 2 | 18/12 13h11 | 1 | Validation de la capacité (R3) | `634d3cd` | Ylang 2 adultes + 1 enfant : refus, 3 places nécessaires pour 2 | Arrondi supérieur des enfants avec `intdiv($enfants + 1, 2)` |
+| 3 | 18/12 13h30 | 1 | Validation du séjour (R4) | `987f65e` | Séjour de 35 nuits : refus, 30 nuits au plus ; 0 adulte : refus, au moins un adulte | |
+| 4 | 18/12 13h49 | 2 | Saisons (R5) | `a549eda` | 12 bornes conformes : 30 avr 100, 1er mai 120, 14 juil 120, 15 juil 150, 15 sept 150, 16 sept 120, 30 nov 120, 1er déc 100, 14 déc 100, 15 déc 150, 5 janv 150, 6 janv 100 | Saison calculée sur MM-JJ, sans l'année |
+| 5 | 18/12 14h47 | 2 | Majoration week-end et prix d'une nuit (R6) | `c8c0a19` | Vanille 4 → 7 février 2027 : sous-total 612 000 Ar | Arrondi en entiers, sans `float` |
+| 6 | 18/12 15h00 | 2 | Séjour minimal (R7) | `c8133ca` | 24 → 27 déc 2027 : refus, 5 nuits minimum (3 demandées) | Le navigateur disait « acceptable » : j'avais saisi janvier au lieu de décembre |
+| 7 | 18/12 15h30 | 3 | Pénalité d'annulation (R13) | `e01bb26` | Rakoto, 14 jours avant : pénalité 0, remboursement 137 000 | |
+| 8 | 18/12 16h00 | 3 | Seuils doublés en haute saison (R14) | `d1e75fd` | 7 août 2027, 3 jours avant : facteur 1 donne 70 %, facteur 2 donne 100 % | |
+| 9 | 18/12 | 3 | Route `POST /annuler/@id` et suppression logique | d1e75fd | Réservation annulée. Pénalité : 0 Ar, remboursement : 500000 Ar, reste dû : 0 Ar. | Bogue : route déclarée à l'intérieur de `/devis`, donc 404 ; sortie de `/devis` mais deja corrigée |
 
 ## Relectures croisées
 
@@ -32,14 +34,14 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | bc0036d | ca condition dans Disponibilite est bonne  | |
-| 2 | | | |
+| 1 | `bc0036d` | La condition de chevauchement de `Disponibilite` (`arrivee < :depart AND depart > :arrivee`) utilise des bornes strictes : une arrivée le jour d'un départ est acceptée. | Aucun changement nécessaire |
+| 2 | `88d553b` | Dans `calculerAcompte()`, la ligne `intdiv($net * 30 + 999, 1000) * 1000` calcule en réalité 3 % du net et non 30 %. Pour 30 % arrondi au millier supérieur, il faut écrire `intdiv($net * 30 + 99999, 100000) * 1000`. Avec le net de l'exemple A (612 000 Ar), la version actuelle donne le net entier à cause du `min()`, alors que le résultat attendu est 184 000 Ar. | `c5bf915` |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | c82b55e |
-| 2 | `niveau-2` | |
+| 1 | `niveau-1` | `c82b55e` |
+| 2 | `niveau-2` | `020bda2` |
 | 3 | `niveau-3` | |
