@@ -5,6 +5,8 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Model\Disponibilite;
+use Bungalows\Dates;
+use Bungalows\Model\Saison;
 use Bungalows\Model\ValidationDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -80,6 +82,15 @@ Flight::route('POST /devis', function () {
             if (!$dispo->estDisponible($saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
                 $erreurs[] = "Le bungalow n'est pas disponible sur cette période.";
             }
+        }
+    }
+
+        // R7 : contrôlé seulement si la demande est valide
+    if (!$erreurs) {
+        $minimum = Saison::sejourMinimal($saisie['arrivee'], $saisie['depart']);
+        $nuits = count(Dates::nuits($saisie['arrivee'], $saisie['depart']));
+        if ($nuits < $minimum) {
+            $erreurs[] = "Séjour minimal : $minimum nuits sur cette période ($nuits demandées).";
         }
     }
 
