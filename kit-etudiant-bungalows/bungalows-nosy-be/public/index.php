@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Model\ValidationDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -51,6 +52,47 @@ function jourDuFormulaire(): string
 }
 
 Flight::route('GET /', fn () => page());
+
+Flight::route('POST /devis', function () {
+    $saisie = demande();
+    $aujourdhui = jourDuFormulaire();
+
+    $erreurs = ValidationDemande::verifierDates($saisie['arrivee'], $saisie['depart'], $aujourdhui);
+
+    $datesValides = ValidationDemande::dateValide($saisie['arrivee'])
+        && ValidationDemande::dateValide($saisie['depart']);
+
+    if ($datesValides) {
+        // R4
+        $erreurs = array_merge($erreurs, ValidationDemande::verifierSejour(
+            $saisie['arrivee'],
+            $saisie['depart'],
+            $saisie['adultes']
+        ));
+
+        // R3
+        $db = Base::ouvrir();
+        $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+        $requete->execute([$saisie['id_bungalow']]);
+        $bungalow = $requete->fetch();
+
+        if (!$bungalow) {
+            $erreurs[] = "Ce bungalow n'existe pas.";
+        } else {
+            $erreurs = array_merge($erreurs, ValidationDemande::verifierCapacite(
+                $saisie['adultes'],
+                $saisie['enfants'],
+                (int) $bungalow['capacite']
+            ));
+        }
+    }
+
+    page([
+        'saisie' => $saisie,
+        'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => !$erreurs],
+        'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Demande acceptable.'],
+    ]);
+});
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
