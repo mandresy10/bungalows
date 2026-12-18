@@ -33,4 +33,14 @@ class ValidationDemande
         }
         return $erreurs;
     }
+
+        // R3 : renvoie la liste des refus de capacité
+    public static function verifierCapacite(int $adultes, int $enfants, int $capacite): array
+    {
+        $places = $adultes + intdiv($enfants + 1, 2); // 2 enfants = 1 place, arrondi au supérieur
+        if ($places > $capacite) {
+            return ["Capacité dépassée : $places places nécessaires pour $capacite."];
+        }
+        return [];
+    }
 }

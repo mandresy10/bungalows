@@ -57,20 +57,30 @@ Flight::route('POST /devis', function () {
     $saisie = demande();
     $aujourdhui = jourDuFormulaire();
 
-    $erreurs = ValidationDemande::verifierDates(
-        $saisie['arrivee'],
-        $saisie['depart'],
-        $aujourdhui
-    );
+    // R1 : si une date est invalide, seul ce refus s'affiche
+    $erreurs = ValidationDemande::verifierDates($saisie['arrivee'], $saisie['depart'], $aujourdhui);
+
+    if (!$erreurs) {
+        $db = Base::ouvrir();
+        $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
+        $requete->execute([$saisie['id_bungalow']]);
+        $bungalow = $requete->fetch();
+
+        if (!$bungalow) {
+            $erreurs[] = "Ce bungalow n'existe pas.";
+        } else {
+            // R3
+            $erreurs = array_merge($erreurs, ValidationDemande::verifierCapacite(
+                $saisie['adultes'],
+                $saisie['enfants'],
+                (int) $bungalow['capacite']
+            ));
+        }
+    }
 
     page([
         'saisie' => $saisie,
-        'resultat' => [
-            'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
-            'reservable' => !$erreurs,
-        ],
+        'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => !$erreurs],
         'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Demande acceptable.'],
     ]);
 });
