@@ -103,13 +103,6 @@ Flight::route('POST /reserver', function () {
             ],
         ]);
         return;
-    // R7 : contrôlé seulement si la demande est valide
-    if (!$erreurs) {
-        $minimum = Saison::sejourMinimal($saisie['arrivee'], $saisie['depart']);
-        $nuits = count(Dates::nuits($saisie['arrivee'], $saisie['depart']));
-        if ($nuits < $minimum) {
-            $erreurs[] = "Séjour minimal : $minimum nuits sur cette période ($nuits demandées).";
-        }
     }
 
     page([
