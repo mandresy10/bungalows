@@ -16,7 +16,7 @@ L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans c
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 | 12h44 | Gemini | Verification et correction de la requete, creation de la fonction | Gardee | Integration dans `src/Model/Disponibilite.php` | 7 essais CLI R2 : OK | `bc0036d` |
-| 2 | | | | | | | |
+| 2 | 14h40 | Gemini | Creation des fonctions `compterSejoursTermines()`, `calculerAcompte()`, `calculerRemise()`; et correction de la fonction `calculerTaxe()` | Gardee | Integration dans `src/Model/Tarification.php` | Coherence R8-R12 et arrondis entiers verifiee | `88d553b` |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
