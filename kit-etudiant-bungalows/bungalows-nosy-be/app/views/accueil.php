@@ -58,6 +58,25 @@ $s = $saisie;
   </form>
 </section>
 
+<section>
+  <h2>Prochaine arrivée libre</h2>
+  <form method="post" action="/prochaine-arrivee" class="grille">
+    <label>Bungalow
+      <select name="id_bungalow">
+        <?php foreach ($bungalows as $b): ?>
+          <option value="<?= $e($b['id']) ?>" <?= ((int) ($recherche['id_bungalow'] ?? 1) === (int) $b['id']) ? 'selected' : '' ?>><?= $e($b['nom']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label>Nombre de nuits <input type="number" name="nuits" min="1" max="365" value="<?= $e($recherche['nuits'] ?? 1) ?>"></label>
+    <label>Début de recherche <input type="date" name="debut" value="<?= $e($recherche['debut'] ?? $jour) ?>"></label>
+    <label>&nbsp;<button type="submit">Chercher</button></label>
+  </form>
+  <?php if (isset($recherche)): ?>
+    <p><?= $recherche['arrivee'] === null ? 'Aucune date libre dans l’année.' : 'Première arrivée libre : ' . $e($recherche['arrivee']) ?></p>
+  <?php endif; ?>
+</section>
+
 <?php if ($resultat): ?>
 <section>
   <h2>Résultat</h2>
