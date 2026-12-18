@@ -1,6 +1,8 @@
 <?php
 namespace Bungalows\Model;
 
+use Bungalows\Dates;
+
 class Saison
 {
     // Renvoie 150 (haute), 120 (moyenne) ou 100 (basse) pour la nuit donnée (AAAA-MM-JJ)
@@ -23,5 +25,21 @@ class Saison
     public static function estHaute(string $nuit): bool
     {
         return self::coefficient($nuit) === 150;
+    }
+
+        // R7 : nombre minimal de nuits (la règle la plus forte s'applique)
+    public static function sejourMinimal(string $arrivee, string $depart): int
+    {
+        $minimum = 1;
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $moisJour = substr($nuit, 5);
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                return 5; // une nuit du 24 décembre au 1er janvier
+            }
+            if (self::estHaute($nuit)) {
+                $minimum = 3;
+            }
+        }
+        return $minimum;
     }
 }
