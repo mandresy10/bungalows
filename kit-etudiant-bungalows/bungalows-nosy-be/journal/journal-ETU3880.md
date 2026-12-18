@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12h44 | 1 | Controle de disponibilite (R2) | `bc0036d` | 7 essais R2 (Ylang/Vanille/fermetures) : OK | Branche `devB`, push upstream a lancer |
-| 2 | | | | | | |
+| 2 | 18/12 14h24 | 2 | Calcul remises, taxe et acompte (R8-R12) | `88d553b` | Exemples C, D, E, G : OK | En attente du prix par nuit de Personne A pour POST /devis |
 | 3 | | | | | | |
 
 ## Relectures croisées
@@ -19,7 +19,7 @@
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | 23de39a | verifierSejour() peut réutiliser Dates plutôt que new \DateTime, et POST /devis doit appeler Disponibilite::estDisponible() uniquement quand $erreurs === []| 4d85ca4 |
 | 2 | | | |
 | 3 | | | |
 
@@ -27,6 +27,6 @@
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | c82b55e |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
