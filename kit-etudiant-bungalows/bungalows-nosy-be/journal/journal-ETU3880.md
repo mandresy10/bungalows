@@ -11,7 +11,7 @@
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12h44 | 1 | Controle de disponibilite (R2) | `bc0036d` | 7 essais R2 (Ylang/Vanille/fermetures) : OK | Branche `devB`, push upstream a lancer |
 | 2 | 18/12 14h24 | 2 | Calcul remises, taxe et acompte (R8-R12) | `88d553b` | Exemples C, D, E, G : OK | En attente du prix par nuit de Personne A pour POST /devis |
-| 3 | | | | | | |
+| 3 | 18/12 16h03 | 3 | Ajout du calcul de penalite d'annulation | `d47ae8b` | Penalites Rakoto : 0 %, 30 %, 70 % ; haute saison : 0 %, 70 %, 70 %, 100 % | Arrondis entiers verifies : remboursements et restes dus conformes aux jeux d’essai |
 
 ## Relectures croisées
 
