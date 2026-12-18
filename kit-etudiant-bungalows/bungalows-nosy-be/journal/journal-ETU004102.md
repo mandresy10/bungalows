@@ -26,7 +26,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 6 | 18/12 15h00 | 2 | Séjour minimal (R7) | `c8133ca` | 24 → 27 déc 2027 : refus, 5 nuits minimum (3 demandées) | Le navigateur disait « acceptable » : j'avais saisi janvier au lieu de décembre |
 | 7 | 18/12 15h30 | 3 | Pénalité d'annulation (R13) | `e01bb26` | Rakoto, 14 jours avant : pénalité 0, remboursement 137 000 | |
 | 8 | 18/12 16h00 | 3 | Seuils doublés en haute saison (R14) | `d1e75fd` | 7 août 2027, 3 jours avant : facteur 1 donne 70 %, facteur 2 donne 100 % | |
-| 9 | 18/12 | 3 | Route `POST /annuler/@id` et suppression logique | d1e75fd | Réservation annulée. Pénalité : 0 Ar, remboursement : 500000 Ar, reste dû : 0 Ar. | Bogue : route déclarée à l'intérieur de `/devis`, donc 404 ; sortie de `/devis` mais deja corrigée |
+| 9 | 18/12  16h20| 3 | Route `POST /annuler/@id` et suppression logique | d1e75fd | Réservation annulée. Pénalité : 0 Ar, remboursement : 500000 Ar, reste dû : 0 Ar. | Bogue : route déclarée à l'intérieur de `/devis`, donc 404 ; sortie de `/devis` mais deja corrigée |
 
 ## Relectures croisées
 
@@ -36,7 +36,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|
 | 1 | `bc0036d` | La condition de chevauchement de `Disponibilite` (`arrivee < :depart AND depart > :arrivee`) utilise des bornes strictes : une arrivée le jour d'un départ est acceptée. | Aucun changement nécessaire |
 | 2 | `88d553b` | Dans `calculerAcompte()`, la ligne `intdiv($net * 30 + 999, 1000) * 1000` calcule en réalité 3 % du net et non 30 %. Pour 30 % arrondi au millier supérieur, il faut écrire `intdiv($net * 30 + 99999, 100000) * 1000`. Avec le net de l'exemple A (612 000 Ar), la version actuelle donne le net entier à cause du `min()`, alors que le résultat attendu est 184 000 Ar. | `c5bf915` |
-| 3 | | | |
+| 3 | `c74da87` | concurrence n'est pas dans src |  |
 
 ## Étiquettes de fin de niveau posées par moi
 
