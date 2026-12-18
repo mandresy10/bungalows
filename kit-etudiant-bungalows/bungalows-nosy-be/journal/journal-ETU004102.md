@@ -32,7 +32,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | bc0036d | ca condition dans Disponibilite est bonne  | |
 | 2 | | | |
 | 3 | | | |
 
@@ -40,6 +40,6 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | c82b55e |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
