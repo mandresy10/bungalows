@@ -37,4 +37,37 @@ class Annulation
             'reste_du' => max(0, $penalite - $verse),
         ];
     }
+
+        // R14 : 2 si la nuit d'arrivée est de haute saison (seuils doublés), sinon 1
+    public static function facteur(string $arrivee): int
+    {
+        return Saison::estHaute($arrivee) ? 2 : 1;
+    }
+
+        // Annule une réservation. Renvoie ['refus' => texte] ou ['resultat' => [...]]
+    public static function annuler(ReservationDepot $depot, int $id, string $dateAnnulation): array
+    {
+        $reservation = $depot->trouver($id);
+
+        if (!$reservation) {
+            return ['refus' => 'Réservation inconnue.'];
+        }
+        if ($reservation['statut'] === 'ANNULEE') {
+            return ['refus' => 'Cette réservation est déjà annulée.'];
+        }
+        if ($dateAnnulation >= $reservation['depart']) {
+            return ['refus' => 'Séjour terminé : annulation impossible.'];
+        }
+
+        $resultat = self::calculer(
+            (int) $reservation['net'],
+            (int) $reservation['verse'],
+            $reservation['arrivee'],
+            $dateAnnulation,
+            self::facteur($reservation['arrivee']) // R14
+        );
+
+        $depot->marquerAnnulee($id, $resultat, $dateAnnulation);
+        return ['resultat' => $resultat];
+    }
 }
