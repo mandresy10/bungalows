@@ -6,6 +6,8 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Model\Disponibilite;
 use Bungalows\Dates;
+use Bungalows\Model\Annulation;
+use Bungalows\Model\ReservationDepot;
 use Bungalows\Model\Saison;
 use Bungalows\Model\ValidationDemande;
 
@@ -85,7 +87,7 @@ Flight::route('POST /devis', function () {
         }
     }
 
-        // R7 : contrôlé seulement si la demande est valide
+    // R7 : contrôlé seulement si la demande est valide
     if (!$erreurs) {
         $minimum = Saison::sejourMinimal($saisie['arrivee'], $saisie['depart']);
         $nuits = count(Dates::nuits($saisie['arrivee'], $saisie['depart']));
@@ -99,6 +101,24 @@ Flight::route('POST /devis', function () {
         'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => !$erreurs],
         'message' => $erreurs ? null : ['type' => 'ok', 'texte' => 'Demande acceptable.'],
     ]);
+});
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $sortie = Annulation::annuler(
+        new ReservationDepot(Base::ouvrir()),
+        (int) $id,
+        jourDuFormulaire()
+    );
+
+    if (isset($sortie['refus'])) {
+        page(['message' => ['type' => 'erreur', 'texte' => $sortie['refus']]]);
+        return;
+    }
+
+    $r = $sortie['resultat'];
+    page(['message' => ['type' => 'ok', 'texte' =>
+        "Réservation annulée. Pénalité : {$r['penalite']} Ar, "
+        . "remboursement : {$r['remboursement']} Ar, reste dû : {$r['reste_du']} Ar."]]);
 });
 
 Flight::start();
