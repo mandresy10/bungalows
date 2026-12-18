@@ -86,4 +86,73 @@ Flight::route('POST /devis', function () {
     ]);
 });
 
+Flight::route('POST /reserver', function () {
+    $saisie = demande();
+    $aujourdhui = jourDuFormulaire();
+    $db = Base::ouvrir();
+
+    try {
+        $db->exec('BEGIN IMMEDIATE');
+
+        $verification = (new DemandeSejour($db))->verifier($saisie, $aujourdhui);
+
+        if ($verification['erreurs'] === []) {
+            $stmt = $db->prepare('INSERT INTO reservation
+                (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants,
+                 statut, net, taxe, verse, cree_le)
+                VALUES (?, ?, ?, ?, ?, ?, ?, \'CONFIRMEE\', ?, ?, ?, ?)');
+
+            $stmt->execute([
+                $saisie['id_bungalow'],
+                $saisie['nom_client'],
+                $saisie['email'],
+                $saisie['arrivee'],
+                $saisie['depart'],
+                $saisie['adultes'],
+                $saisie['enfants'],
+                $verification['devis']['net'],
+                $verification['devis']['taxe'],
+                $verification['devis']['acompte'],
+                $aujourdhui,
+            ]);
+
+            $idReservation = (int) $db->lastInsertId();
+            $db->exec('COMMIT');
+
+            page([
+                'saisie' => $saisie,
+                'message' => [
+                    'type' => 'ok',
+                    'texte' => 'Réservation confirmée sous le numéro ' . $idReservation . '.',
+                ],
+            ]);
+            return;
+        }
+
+        $db->exec('COMMIT');
+        page([
+            'saisie' => $saisie,
+            'resultat' => [
+                'erreurs' => $verification['erreurs'],
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false,
+            ],
+            'message' => null,
+        ]);
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->exec('ROLLBACK');
+        }
+
+        page([
+            'saisie' => $saisie,
+            'message' => [
+                'type' => 'erreur',
+                'texte' => 'Réservation impossible : ' . $e->getMessage(),
+            ],
+        ]);
+    }
+});
+
 Flight::start();
