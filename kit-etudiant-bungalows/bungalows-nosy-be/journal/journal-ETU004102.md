@@ -20,7 +20,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12h45 | 1 | Validation de la date (R1) | 23de39a | refus: La date d&#039;arrivée est invalide. ou La date de départ est invalide. ou L'arrivée ne peut pas être dans le passé. ou Le départ doit être strictement après l'arrivée. | |
 | 2 | 18/12 13h11 | 1 | Validation de la capacité (R3) | 634d3cd | refus: Capacité dépassée : 3 places nécessaires pour 2. | |
-| 3 | | | | | | |
+| 3 | 18/12 14h00 | 1 | Validation du séjour (R4) | 987f65e | refus: Un séjour dure 30 nuits au plus (35 demandées). ou Il faut au moins un adulte. | |
 | 4 | | | | | | |
 | 5 | | | | | | |
 | 6 | | | | | | |
