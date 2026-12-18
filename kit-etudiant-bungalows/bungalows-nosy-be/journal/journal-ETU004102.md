@@ -18,7 +18,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | 18/12 12h45 | 1 | Validation de la date | | | |
+| 1 | 18/12 12h45 | 1 | Validation de la date (R1) | 23de39a | refus: La date d&#039;arrivée est invalide. ou La date de départ est invalide. ou L'arrivée ne peut pas être dans le passé. ou Le départ doit être strictement après l'arrivée. | |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
