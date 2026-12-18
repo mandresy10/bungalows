@@ -24,7 +24,13 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 13h49 | 2 | mise en place des Saisons (R5) | a549eda | 2027-04-30 => 100, 2027-05-01 => 120, 2027-07-14 => 120,2027-07-15 => 150,2027-09-15 => 150,2027-09-16 => 120,2027-11-30 => 120,2027-12-01 => 100,2027-12-14 => 100,2027-12-15 => 150,2028-01-05 => 150,2028-01-06 => 100 | |
 | 5 | 18/12 14h47 | 2 | c8c0a19 | Tarification Week-end  (R6) | jonathan@jonathan-Lecoo-N156C:~/Bureau/web_avance_mr_rojo/bungalows/kit-etudiant-bungalows/bungalows-nosy-be$ php -r 'require "vendor/autoload.php"; $d = Bungalows\Model\Tarif::detail(180000, "2027-02-04", "2027-02-07"); echo Bungalows\Model\Tarif::sousTotal($d), "\n";' 2>/dev/null -->612000 | |
 | 6 | 18/12 15h00 | 2 | c8133ca | Séjour minimal (R7) | 24 → 27 déc 2027	Séjour minimal : 5 nuits (3 demandées) | |
-| 7 | | | | | | |
+| 7 | 18/12 15h30 | 3 | e01bb26 | pénalité d'annulation (R13) | 2026-12-27 => {"jours_avant":14,"pourcentage":0,"penalite":0,"remboursement":137000,"reste_du":0} | |
+| 8 | | | | | | |
+| 9 | | | | | | |
+| 10 | | | | | | |
+| 11 | | | | | | |
+| 12 | | | | | | |
+| 13 | | | | | | |
 
 ## Relectures croisées
 
