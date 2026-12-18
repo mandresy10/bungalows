@@ -18,7 +18,8 @@ L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans c
 | 1 | 12h44 | Gemini | Verification et correction de la requete, creation de la fonction | Gardee | Integration dans `src/Model/Disponibilite.php` | 7 essais CLI R2 : OK | `bc0036d` |
 | 2 | 14h40 | Gemini | Creation des fonctions `compterSejoursTermines()`, `calculerAcompte()`, `calculerRemise()`; et correction de la fonction `calculerTaxe()` | Gardee | Integration dans `src/Model/Tarification.php` | Coherence R8-R12 et arrondis entiers verifiee | `88d553b` |
 | 3 | 15h56 | Gemini | Correction d'un  bug dans la fonction `calculerAcompte()` | Gardee | Correction dans `src/Model/Tarification.php` | verification reussie | `c5bf915` |
-| 4 | 16h11 | Gemini | Creation de la fonction `PourcentagePenalite()` | Gardee | integration dans `app/Model/Annulation.php` | execution `php -r` sans erreur | `d47ae8b` |
+| 4 | 16h11 | Gemini | Creation de la fonction `PourcentagePenalite()` | Gardee | integration dans `src/Model/Annulation.php` | execution `php -r` sans erreur | `d47ae8b` |
+| 5 | 18/12 16h45 | Gemini | Centraliser les contrôles R1–R4, R7 et le calcul du devis avant réservation | Gardée avec modification | Creation de `src/Model/DemandeSejour.php` et simplification de `/devis` | Date invalide, départ égal, capacité et séjour minimal testés ; devis A conforme | `983fffb` |
 
 ## Bilan personnel (trois à cinq lignes)
 
