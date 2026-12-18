@@ -57,10 +57,20 @@ Flight::route('POST /devis', function () {
     $saisie = demande();
     $aujourdhui = jourDuFormulaire();
 
-    // R1 : si une date est invalide, seul ce refus s'affiche
     $erreurs = ValidationDemande::verifierDates($saisie['arrivee'], $saisie['depart'], $aujourdhui);
 
-    if (!$erreurs) {
+    $datesValides = ValidationDemande::dateValide($saisie['arrivee'])
+        && ValidationDemande::dateValide($saisie['depart']);
+
+    if ($datesValides) {
+        // R4
+        $erreurs = array_merge($erreurs, ValidationDemande::verifierSejour(
+            $saisie['arrivee'],
+            $saisie['depart'],
+            $saisie['adultes']
+        ));
+
+        // R3
         $db = Base::ouvrir();
         $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = ?');
         $requete->execute([$saisie['id_bungalow']]);
@@ -69,7 +79,6 @@ Flight::route('POST /devis', function () {
         if (!$bungalow) {
             $erreurs[] = "Ce bungalow n'existe pas.";
         } else {
-            // R3
             $erreurs = array_merge($erreurs, ValidationDemande::verifierCapacite(
                 $saisie['adultes'],
                 $saisie['enfants'],

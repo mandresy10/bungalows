@@ -43,4 +43,20 @@ class ValidationDemande
         }
         return [];
     }
+
+        // R4 : durée (30 nuits max) et au moins un adulte
+    // À appeler seulement si les deux dates sont valides
+    public static function verifierSejour(string $arrivee, string $depart, int $adultes): array
+    {
+        $erreurs = [];
+
+        $nuits = (new \DateTime($arrivee))->diff(new \DateTime($depart))->days;
+        if ($depart > $arrivee && $nuits > 30) {
+            $erreurs[] = "Un séjour dure 30 nuits au plus ($nuits demandées).";
+        }
+        if ($adultes < 1) {
+            $erreurs[] = "Il faut au moins un adulte.";
+        }
+        return $erreurs;
+    }
 }
